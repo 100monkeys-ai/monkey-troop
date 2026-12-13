@@ -39,7 +39,7 @@ cargo test --workspace
 # Python tests (requires PostgreSQL and Redis)
 cd coordinator
 # Set up test environment variables
-export DATABASE_URL=postgresql://postgres:testpass@localhost:5432/test_troop
+export DATABASE_URL=postgresql+psycopg2://postgres:testpass@localhost:5432/test_troop
 export REDIS_URL=redis://localhost:6379
 pytest -v
 

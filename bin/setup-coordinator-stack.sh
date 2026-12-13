@@ -137,7 +137,7 @@ SECRET_KEY=$(openssl rand -hex 32)
 log_info "Generating environment configuration..."
 cat > "$COORDINATOR_DIR/.env" <<EOF
 # Database Configuration
-DATABASE_URL=postgresql://troop_admin:${DB_PASSWORD}@postgres:5432/troop_ledger
+DATABASE_URL=postgresql+psycopg2://troop_admin:${DB_PASSWORD}@postgres:5432/troop_ledger
 DB_USER=troop_admin
 DB_PASSWORD=${DB_PASSWORD}
 DB_NAME=troop_ledger

@@ -23,9 +23,22 @@ if not DATABASE_URL:
     raise ValueError("DATABASE_URL environment variable is not set")
 
 
+def normalize_database_url(url: str) -> str:
+    """Pin a bare PostgreSQL URL to the psycopg2 driver.
+
+    SQLAlchemy 2.1 resolves ``postgresql://`` to psycopg 3, which is not installed here; the
+    deployed DATABASE_URL (bin/setup-coordinator-stack.sh) is a bare ``postgresql://``. An
+    explicit driver (``postgresql+<driver>://``) and every other database are left as they are.
+    """
+    for bare in ("postgresql://", "postgres://"):
+        if url.startswith(bare):
+            return url.replace(bare, "postgresql+psycopg2://", 1)
+    return url
+
+
 # Use dynamic engine creation to allow easier testing overrides
 def create_db_engine(url: Optional[str] = None):
-    return create_engine(url or DATABASE_URL)
+    return create_engine(normalize_database_url(url or DATABASE_URL))
 
 
 engine = create_db_engine()
