@@ -19,7 +19,7 @@ jobs:
     name: Rust Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
@@ -27,7 +27,7 @@ jobs:
           components: rustfmt, clippy
       
       - name: Cache cargo
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/bin/
@@ -47,13 +47,13 @@ jobs:
     name: Rust Test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
       
       - name: Cache cargo
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/bin/
@@ -73,13 +73,13 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
       
       - name: Cache cargo
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/bin/
@@ -109,10 +109,10 @@ jobs:
       RECEIPT_SECRET: test-receipt-secret-for-ci
       ADMIN_PASSWORD: test-admin-password-for-ci
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
           cache: 'pip'
@@ -172,10 +172,10 @@ jobs:
           - 6379:6379
     
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
           cache: 'pip'
@@ -202,6 +202,30 @@ jobs:
           cd coordinator
           pytest tests/ -v --cov=. --cov-report=term-missing
 
+  # The worker image. Nothing else builds docker/worker/Dockerfile, which is how it sat on
+  # rust:1.75 with a stale COPY and a PEP 668 failure without anyone noticing.
+  worker-image:
+    name: Worker Image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build the worker image
+        run: docker build -f docker/worker/Dockerfile -t monkey-troop-worker:ci .
+
+      - name: Smoke the worker image
+        run: |
+          # torch must import from the system interpreter the worker trusts
+          docker run --rm --entrypoint /usr/bin/python3 monkey-troop-worker:ci \
+            -c "import torch; print('torch', torch.__version__)"
+          # the binary is present with every shared library resolved, and benchmark.py is in /app
+          docker run --rm --entrypoint sh monkey-troop-worker:ci -c '
+            set -e
+            test -x /usr/local/bin/monkey-troop-worker
+            test -f /app/benchmark.py
+            if ldd /usr/local/bin/monkey-troop-worker | grep "not found"; then exit 1; fi
+            echo "worker binary and benchmark.py present"'
+
   # Deployment stub
   deploy-staging:
     name: Deploy to Staging (Stub)
@@ -209,7 +233,7 @@ jobs:
     needs: [rust-test, rust-build, python-test]
     if: github.ref == 'refs/heads/develop'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       
       - name: Deployment placeholder
         run: |
@@ -223,7 +247,7 @@ jobs:
     needs: [rust-test, rust-build, python-test]
     if: github.ref == 'refs/heads/main'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       
       - name: Deployment placeholder
         run: |

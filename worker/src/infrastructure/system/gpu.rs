@@ -60,15 +60,18 @@ fn check_nvidia_idle(threshold: f32) -> Result<bool> {
 }
 
 async fn check_cpu_idle(threshold: f32) -> bool {
-    let mut sys = System::new_all();
+    // sysinfo 0.40: System::new_all() is fallible. A system we cannot read
+    // is not reported idle, as an empty CPU list (NaN average) was before.
+    let Ok(mut sys) = System::new_all() else {
+        return false;
+    };
     sys.refresh_cpu_all();
 
     // Wait a bit for accurate CPU measurement
     tokio::time::sleep(std::time::Duration::from_millis(200)).await;
     sys.refresh_cpu_all();
 
-    let avg_usage =
-        sys.cpus().iter().map(|cpu| cpu.cpu_usage()).sum::<f32>() / sys.cpus().len() as f32;
+    let avg_usage = sys.cpus().iter().map(|cpu| cpu.usage()).sum::<f32>() / sys.cpus().len() as f32;
 
     avg_usage < threshold
 }
