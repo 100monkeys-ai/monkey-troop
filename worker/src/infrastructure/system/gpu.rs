@@ -71,8 +71,7 @@ async fn check_cpu_idle(threshold: f32) -> bool {
     tokio::time::sleep(std::time::Duration::from_millis(200)).await;
     sys.refresh_cpu_all();
 
-    let avg_usage =
-        sys.cpus().iter().map(|cpu| cpu.cpu_usage()).sum::<f32>() / sys.cpus().len() as f32;
+    let avg_usage = sys.cpus().iter().map(|cpu| cpu.usage()).sum::<f32>() / sys.cpus().len() as f32;
 
     avg_usage < threshold
 }
