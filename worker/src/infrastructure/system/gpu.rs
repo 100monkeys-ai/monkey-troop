@@ -60,7 +60,11 @@ fn check_nvidia_idle(threshold: f32) -> Result<bool> {
 }
 
 async fn check_cpu_idle(threshold: f32) -> bool {
-    let mut sys = System::new_all();
+    // sysinfo 0.40: System::new_all() is fallible. A system we cannot read
+    // is not reported idle, as an empty CPU list (NaN average) was before.
+    let Ok(mut sys) = System::new_all() else {
+        return false;
+    };
     sys.refresh_cpu_all();
 
     // Wait a bit for accurate CPU measurement
