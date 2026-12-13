@@ -188,7 +188,7 @@ jobs:
       
       - name: Run tests
         env:
-          DATABASE_URL: postgresql://postgres:testpass@localhost:5432/test_troop
+          DATABASE_URL: postgresql+psycopg2://postgres:testpass@localhost:5432/test_troop
           REDIS_URL: redis://localhost:6379
           JWT_PRIVATE_KEY_PATH: /tmp/test_private.pem
           JWT_PUBLIC_KEY_PATH: /tmp/test_public.pem

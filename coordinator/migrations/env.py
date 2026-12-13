@@ -12,7 +12,7 @@ from sqlalchemy import engine_from_config, pool
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from infrastructure.persistence.database import Base
+from infrastructure.persistence.database import Base, normalize_database_url
 
 # this is the Alembic Config object
 config = context.config
@@ -30,7 +30,7 @@ def get_url():
     url = os.getenv("DATABASE_URL")
     if not url:
         raise ValueError("DATABASE_URL environment variable is not set")
-    return url
+    return normalize_database_url(url)
 
 
 def run_migrations_offline() -> None:

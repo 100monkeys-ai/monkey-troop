@@ -58,6 +58,5 @@ def test_get_db(db_module):
 
 def test_create_db_engine(db_module):
     with patch.object(db_module, "create_engine") as mock_create_engine:
-        test_url = "postgresql://user:pass@localhost/db"
-        db_module.create_db_engine(test_url)
-        mock_create_engine.assert_called_once_with(test_url)
+        db_module.create_db_engine("postgresql://user:pass@localhost/db")
+        mock_create_engine.assert_called_once_with("postgresql+psycopg2://user:pass@localhost/db")
