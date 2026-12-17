@@ -208,7 +208,7 @@ jobs:
     name: Worker Image
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Build the worker image
         run: docker build -f docker/worker/Dockerfile -t monkey-troop-worker:ci .
