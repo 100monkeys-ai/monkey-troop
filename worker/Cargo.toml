@@ -43,5 +43,5 @@ uuid = { workspace = true }
 monkey-troop-shared = { path = "../shared" }
 
 [dev-dependencies]
-httpmock = "0.8.3"
+httpmock = "0.9.0"
 serial_test = "4.0.1"
